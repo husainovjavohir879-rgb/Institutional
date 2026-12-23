@@ -1,30 +1,32 @@
 
-name: Extract ZIP Files
+name: Extract ZIP to Repository
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   extract:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Extract ZIP
         run: |
-          sudo apt-get update
           sudo apt-get install -y unzip
-          mkdir -p extracted
-          unzip -o *.zip -d extracted
+          mkdir -p temp
+          unzip -o *.zip -d temp
+          cp -r temp/. .
+          rm -rf temp
 
-      - name: Move files to root
+      - name: Commit extracted files
         run: |
-          cp -r extracted/* .
-
-      - name: Save extracted files
-        uses: actions/upload-artifact@v4
-        with:
-          name: Extracted-Project
-          path: .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract project ZIP" || echo "No changes"
+          git push
